@@ -1,0 +1,96 @@
+db.createCollection("books");
+
+db.books.insertMany([
+  {
+    TITLE: "mongodb",
+    DESCRIPTION: "MongoDB basics",
+    BY: "john",
+    URL: "http://example.com/mongodb",
+    TAGS: ["database", "nosql"],
+    LIKES: 150
+  },
+  {
+    TITLE: "nosql overview",
+    DESCRIPTION: "Introduction to NoSQL",
+    BY: "jane",
+    URL: "http://example.com/nosql",
+    TAGS: ["nosql", "overview"],
+    LIKES: 80
+  },
+  {
+    TITLE: "nodejs",
+    DESCRIPTION: "Node.js tutorial",
+    BY: "john",
+    URL: "http://example.com/nodejs",
+    TAGS: ["javascript", "backend"],
+    LIKES: 50
+  },
+  {
+    TITLE: "express",
+    DESCRIPTION: "Express framework",
+    BY: "alice",
+    URL: "http://example.com/express",
+    TAGS: ["nodejs", "framework"],
+    LIKES: 30
+  },
+  {
+    TITLE: "react",
+    DESCRIPTION: "React basics",
+    BY: "bob",
+    URL: "http://example.com/react",
+    TAGS: ["frontend", "javascript"],
+    LIKES: 120
+  }
+]);
+db.books.insertOne({
+  TITLE: "mongodb",
+  DESCRIPTION: "Advanced MongoDB",
+  BY: "john",
+  URL: "http://example.com/mongodb-advanced",
+  TAGS: ["database", "nosql", "advanced"],
+  LIKES: 200,
+  user_name: "admin",
+  comments: ["Great article", "Very helpful"]
+});
+
+db.books.find({ TITLE: "mongodb" });
+
+
+db.books.find({
+  $or: [
+    { BY: "john" },
+    { TITLE: "mongodb" }
+  ]
+});
+db.books.find({
+  TITLE: "mongodb",
+  BY: "john"
+});
+
+
+db.books.find({
+  LIKES: { $gt: 10 }
+});
+
+
+db.books.find({
+  LIKES: { $gt: 100 },
+  $or: [
+    { TITLE: "mongodb" },
+    { BY: "john" }
+  ]
+});
+
+db.books.updateMany(
+  { TITLE: "mongodb" },
+  { $set: { TITLE: "mongodb overview" } }
+);
+db.books.deleteOne({ TITLE: "nosql overview" });
+
+
+db.books.find({ BY: "john" }).limit(2);
+
+db.books.find({ BY: "john" }).skip(1).limit(1);
+
+
+db.books.find().sort({ TITLE: 1 }); // Ascending

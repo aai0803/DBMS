@@ -1,0 +1,74 @@
+CREATE TABLE Borrower (
+    Roll_no INT PRIMARY KEY,
+    Name VARCHAR(100),
+    DateofIssue DATE,
+    NameofBook VARCHAR(100),
+    Status CHAR(1) -- 'I' for Issued, 'R' for Returned
+);
+CREATE TABLE Fine (
+    Roll_no INT,
+    Date DATE,
+    Amt DECIMAL(10,2)
+);
+
+
+DECLARE
+        v_roll_no Borrower.Roll_no%TYPE := &Enter_Roll_No;
+    v_book_name Borrower.NameofBook%TYPE := '&Enter_Book_Name';
+
+   
+    v_date_of_issue DATE;
+    v_days NUMBER;
+    v_fine NUMBER := 0;
+    v_status CHAR(1);
+
+
+    fine_due EXCEPTION;
+
+BEGIN
+    
+    SELECT DateofIssue, Status INTO v_date_of_issue, v_status
+    FROM Borrower
+    WHERE Roll_no = v_roll_no AND NameofBook = v_book_name;
+
+    
+    IF v_status = 'R' THEN
+        DBMS_OUTPUT.PUT_LINE('Book already returned.');
+    ELSE
+
+        v_days := TRUNC(SYSDATE - v_date_of_issue);
+
+        -- Fine calculation logic
+        IF v_days > 30 THEN
+            v_fine := v_days * 50;
+        ELSIF v_days >= 15 THEN
+            v_fine := v_days * 5;
+        ELSE
+            v_fine := 0;
+        END IF;
+
+        UPDATE Borrower
+        SET Status = 'R'
+        WHERE Roll_no = v_roll_no AND NameofBook = v_book_name;
+
+        -- Raise exception if fine is due
+        IF v_fine > 0 THEN
+            RAISE fine_due;
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('Book returned. No fine applicable.');
+        END IF;
+    END IF;
+
+EXCEPTION
+    WHEN fine_due THEN
+        INSERT INTO Fine (Roll_no, Date, Amt)
+        VALUES (v_roll_no, SYSDATE, v_fine);
+        DBMS_OUTPUT.PUT_LINE('Book returned with fine: ₹' || v_fine);
+
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('No matching record found for Roll No and Book.');
+
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Unexpected error: ' || SQLERRM);
+END;
+/

@@ -1,0 +1,112 @@
+
+CREATE DATABASE LibraryDB;
+USE LibraryDB;
+
+CREATE TABLE Books (
+    AccNo INT PRIMARY KEY,
+    Title VARCHAR(100),
+    Author VARCHAR(100),
+    Publisher VARCHAR(100),
+    Count INT
+);
+
+
+import java.sql.*;
+import java.util.Scanner;
+
+public class LibraryManager {
+    static final String DB_URL = "jdbc:mysql://localhost:3306/LibraryDB";
+    static final String USER = "root";
+    static final String PASS = "your_password";
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS)) {
+            while (true) {
+                System.out.println("\n1. Add Book\n2. Delete Book\n3. Edit Book\n4. Fetch Books\n5. Exit");
+                System.out.print("Choose an option: ");
+                int choice = sc.nextInt();
+                sc.nextLine(); // consume newline
+
+                switch (choice) {
+                    case 1 -> addBook(conn, sc);
+                    case 2 -> deleteBook(conn, sc);
+                    case 3 -> editBook(conn, sc);
+                    case 4 -> fetchBooks(conn);
+                    case 5 -> {
+                        System.out.println("Exiting...");
+                        return;
+                    }
+                    default -> System.out.println("Invalid choice!");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    static void addBook(Connection conn, Scanner sc) throws SQLException {
+        System.out.print("Enter AccNo: ");
+        int accNo = sc.nextInt(); sc.nextLine();
+        System.out.print("Enter Title: ");
+        String title = sc.nextLine();
+        System.out.print("Enter Author: ");
+        String author = sc.nextLine();
+        System.out.print("Enter Publisher: ");
+        String publisher = sc.nextLine();
+        System.out.print("Enter Count: ");
+        int count = sc.nextInt();
+
+        String sql = "INSERT INTO Books VALUES (?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, accNo);
+            ps.setString(2, title);
+            ps.setString(3, author);
+            ps.setString(4, publisher);
+            ps.setInt(5, count);
+            int rows = ps.executeUpdate();
+            System.out.println("Book added. Rows affected: " + rows);
+        }
+    }
+
+    static void deleteBook(Connection conn, Scanner sc) throws SQLException {
+        System.out.print("Enter AccNo to delete: ");
+        int accNo = sc.nextInt();
+        String sql = "DELETE FROM Books WHERE AccNo = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, accNo);
+            int rows = ps.executeUpdate();
+            System.out.println("Book deleted. Rows affected: " + rows);
+        }
+    }
+
+    static void editBook(Connection conn, Scanner sc) throws SQLException {
+        System.out.print("Enter AccNo to edit: ");
+        int accNo = sc.nextInt(); sc.nextLine();
+        System.out.print("Enter new Title: ");
+        String title = sc.nextLine();
+        System.out.print("Enter new Count: ");
+        int count = sc.nextInt();
+
+        String sql = "UPDATE Books SET Title = ?, Count = ? WHERE AccNo = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, title);
+            ps.setInt(2, count);
+            ps.setInt(3, accNo);
+            int rows = ps.executeUpdate();
+            System.out.println("Book updated. Rows affected: " + rows);
+        }
+    }
+
+    static void fetchBooks(Connection conn) throws SQLException {
+        String sql = "SELECT * FROM Books";
+        try (Statement stmt = conn.createStatement(); ResultSet rs = stmt.executeQuery(sql)) {
+            System.out.println("\nBooks in Library:");
+            while (rs.next()) {
+                System.out.printf("AccNo: %d, Title: %s, Author: %s, Publisher: %s, Count: %d\n",
+                        rs.getInt("AccNo"), rs.getString("Title"), rs.getString("Author"),
+                        rs.getString("Publisher"), rs.getInt("Count"));
+            }
+        }
+    }
+}

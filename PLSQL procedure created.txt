@@ -1,0 +1,45 @@
+-- Input Table
+CREATE TABLE Stud_Marks (
+    name VARCHAR2(50),
+    total_marks NUMBER
+);
+
+-- Output Table
+CREATE TABLE Result (
+    Roll NUMBER,
+    Name VARCHAR2(50),
+    Class VARCHAR2(30)
+);
+
+
+CREATE OR REPLACE PROCEDURE proc_Grade (
+    p_name IN VARCHAR2,
+    p_marks IN NUMBER,
+    p_roll IN NUMBER
+) AS
+    v_class VARCHAR2(30);
+BEGIN
+    IF p_marks BETWEEN 990 AND 1500 THEN
+        v_class := 'Distinction';
+    ELSIF p_marks BETWEEN 900 AND 989 THEN
+        v_class := 'First Class';
+    ELSIF p_marks BETWEEN 825 AND 899 THEN
+        v_class := 'Higher Second Class';
+    ELSE
+        v_class := 'No Class';
+    END IF;
+
+    INSERT INTO Result (Roll, Name, Class)
+    VALUES (p_roll, p_name, v_class);
+END;
+/
+
+DECLARE
+    CURSOR stud_cursor IS
+        SELECT ROWNUM AS roll, name, total_marks FROM Stud_Marks;
+BEGIN
+    FOR stud_rec IN stud_cursor LOOP
+        proc_Grade(stud_rec.name, stud_rec.total_marks, stud_rec.roll);
+    END LOOP;
+END;
+/

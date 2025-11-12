@@ -1,0 +1,40 @@
+db.createCollection("Books");
+----------
+
+db.Books.insertMany([
+  { TITLE: "MongoDB Basics", DESCRIPTION: "Intro to MongoDB", BY: "john", URL: "http://example.com/mongo1", TAGS: ["database", "nosql"], LIKES: 120 },
+  { TITLE: "Advanced MongoDB", DESCRIPTION: "Deep dive", BY: "john", URL: "http://example.com/mongo2", TAGS: ["nosql", "performance"], LIKES: 250 },
+  { TITLE: "Node.js Guide", DESCRIPTION: "Node.js for backend", BY: "jane", URL: "http://example.com/node", TAGS: ["javascript", "backend"], LIKES: 80 },
+  { TITLE: "Express Framework", DESCRIPTION: "Express.js tutorial", BY: "john", URL: "http://example.com/express", TAGS: ["nodejs", "framework"], LIKES: 60 },
+  { TITLE: "React Basics", DESCRIPTION: "Frontend with React", BY: "alice", URL: "http://example.com/react", TAGS: ["frontend", "javascript"], LIKES: 150 }
+]);
+
+db.Books.aggregate([
+  { $match: { BY: "john" } },
+  { $count: "Books_By_John" }
+]);
+
+
+
+db.Books.find({ BY: "john" }).sort({ LIKES: 1 }).limit(1);
+
+
+db.Books.find({ BY: "john" }).sort({ LIKES: -1 }).limit(1);
+
+
+db.Books.aggregate([
+  { $match: { BY: "john" } },
+  { $group: { _id: "$BY", avgLikes: { $avg: "$LIKES" } } }
+]);
+
+
+db.Books.find({ BY: "john" }).sort({ TITLE: 1 }).limit(1);
+
+
+db.Books.find({ BY: "john" }).sort({ TITLE: -1 }).limit(1);
+
+
+db.Books.createIndex({ BY: 1 });
+
+
+db.Books.find({ BY: "john" }).explain("executionStats");

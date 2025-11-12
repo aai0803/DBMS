@@ -1,0 +1,66 @@
+CREATE TABLE Student_Result (
+    stud_id     NUMBER PRIMARY KEY,
+    name        VARCHAR2(50),
+    dept        VARCHAR2(30),
+    Total_mark  NUMBER
+);
+
+DECLARE
+    v_rows NUMBER;
+BEGIN
+    INSERT INTO Student_Result (stud_id, name, dept, Total_mark)
+    VALUES (201, 'Sneha Kulkarni', 'Computer', 920);
+
+    v_rows := SQL%ROWCOUNT;
+    DBMS_OUTPUT.PUT_LINE('Rows inserted: ' || v_rows);
+END;
+/
+
+
+DECLARE
+    CURSOR stud_cursor IS
+        SELECT name, Total_mark FROM Student_Result;
+
+    v_name Student_Result.name%TYPE;
+    v_mark Student_Result.Total_mark%TYPE;
+BEGIN
+    OPEN stud_cursor;
+    LOOP
+        FETCH stud_cursor INTO v_name, v_mark;
+        EXIT WHEN stud_cursor%NOTFOUND;
+        DBMS_OUTPUT.PUT_LINE('Name: ' || v_name || ', Marks: ' || v_mark);
+    END LOOP;
+    CLOSE stud_cursor;
+END;
+/
+
+BEGIN
+    FOR stud_rec IN (SELECT name, Total_mark FROM Student_Result) LOOP
+        DBMS_OUTPUT.PUT_LINE('Name: ' || stud_rec.name || ', Marks: ' || stud_rec.Total_mark);
+    END LOOP;
+END;
+/
+
+DECLARE
+    CURSOR dept_cursor(p_dept VARCHAR2) IS
+        SELECT stud_id, name, Total_mark FROM Student_Result WHERE dept = p_dept;
+BEGIN
+    FOR rec IN dept_cursor('Computer') LOOP
+        DBMS_OUTPUT.PUT_LINE('ID: ' || rec.stud_id || ', Name: ' || rec.name || ', Marks: ' || rec.Total_mark);
+    END LOOP;
+END;
+/
+
+DECLARE
+    CURSOR update_cursor IS
+        SELECT Total_mark FROM Student_Result WHERE dept = 'Computer' FOR UPDATE;
+
+    v_new_mark NUMBER;
+BEGIN
+    FOR rec IN update_cursor LOOP
+        v_new_mark := rec.Total_mark + 10;
+        UPDATE Student_Result SET Total_mark = v_new_mark WHERE CURRENT OF update_cursor;
+    END LOOP;
+    DBMS_OUTPUT.PUT_LINE('Marks updated for Computer department.');
+END;
+/

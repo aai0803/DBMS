@@ -1,0 +1,35 @@
+CREATE TABLE Books (
+    AccNo      NUMBER PRIMARY KEY,
+    Title      VARCHAR2(100),
+    Author     VARCHAR2(100),
+    Publisher  VARCHAR2(100),
+    Count      NUMBER
+);
+
+CREATE TABLE Library_Audit (
+    AccNo      NUMBER,
+    Title      VARCHAR2(100),
+    Author     VARCHAR2(100),
+    Publisher  VARCHAR2(100),
+    Count      NUMBER
+);
+
+CREATE OR REPLACE TRIGGER trg_before_delete_books
+BEFORE DELETE ON Books
+FOR EACH ROW
+BEGIN
+    INSERT INTO Library_Audit (AccNo, Title, Author, Publisher, Count)
+    VALUES (:OLD.AccNo, :OLD.Title, :OLD.Author, :OLD.Publisher, :OLD.Count);
+END;
+/
+
+
+CREATE OR REPLACE TRIGGER trg_after_update_books
+AFTER UPDATE ON Books
+FOR EACH ROW
+BEGIN
+    INSERT INTO Library_Audit (AccNo, Title, Author, Publisher, Count)
+    VALUES (:NEW.AccNo, :NEW.Title, :NEW.Author, :NEW.Publisher, :NEW.Count);
+END;
+/
+

@@ -1,0 +1,92 @@
+
+CREATE TABLE Customer (
+    customer_id INT PRIMARY KEY,
+    customer_name VARCHAR(100),
+    city VARCHAR(50),
+    email VARCHAR(100)
+);
+
+
+CREATE TABLE Product (
+    product_id INT PRIMARY KEY,
+    product_name VARCHAR(100),
+    category VARCHAR(50),
+    price DECIMAL(10,2)
+);
+
+
+CREATE TABLE Sale (
+    sale_id INT PRIMARY KEY,
+    customer_id INT,
+    product_id INT,
+    quantity INT,
+    sale_date DATE,
+    total_amount DECIMAL(12,2),
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id),
+    FOREIGN KEY (product_id) REFERENCES Product(product_id)
+);
+
+SELECT customer_id, SUM(total_amount) AS total_sales
+FROM Sale
+GROUP BY customer_id;
+
+
+SELECT product_id, SUM(quantity) AS total_quantity_sold
+FROM Sale
+GROUP BY product_id;
+
+
+SELECT MAX(price) AS highest_price, MIN(price) AS lowest_price
+FROM Product;
+
+
+SELECT c.city, AVG(s.total_amount) AS avg_sales
+FROM Sale s
+JOIN Customer c ON s.customer_id = c.customer_id
+GROUP BY c.city;
+
+
+SELECT p.category,
+       SUM(s.total_amount) AS total_sales,
+       COUNT(s.sale_id) AS transaction_count
+FROM Sale s
+JOIN Product p ON s.product_id = p.product_id
+GROUP BY p.category;
+
+
+SELECT c.*
+FROM Customer c
+WHERE c.customer_id IN (
+    SELECT customer_id
+    FROM Sale
+    GROUP BY customer_id
+    HAVING SUM(total_amount) > (
+        SELECT AVG(total_amount)
+        FROM Sale
+        GROUP BY customer_id
+    )
+);
+
+
+WITH CustomerSales AS (
+    SELECT customer_id, SUM(total_amount) AS total_sales
+    FROM Sale
+    GROUP BY customer_id
+)
+SELECT c.customer_id, c.customer_name, cs.total_sales
+FROM Customer c
+JOIN CustomerSales cs ON c.customer_id = cs.customer_id
+WHERE cs.total_sales > 10000;
+
+
+SELECT p.product_id, p.product_name, COUNT(s.sale_id) AS times_sold
+FROM Product p
+LEFT JOIN Sale s ON p.product_id = s.product_id
+GROUP BY p.product_id, p.product_name;
+
+
+SELECT DISTINCT c.customer_id, c.customer_name
+FROM Customer c
+JOIN Sale s ON c.customer_id = s.customer_id
+JOIN Product p ON s.product_id = p.product_id
+WHERE p.category = 'Electronics';

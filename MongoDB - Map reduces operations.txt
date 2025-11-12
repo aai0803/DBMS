@@ -1,0 +1,72 @@
+db.Order.insertMany([
+  { cus_id: "A1", amount: 400, status: "P" },
+  { cus_id: "B1", amount: 300, status: "D" },
+  { cus_id: "A1", amount: 200, status: "F" },
+  { cus_id: "C1", amount: 200, status: "F" },
+  { cus_id: "B1", amount: 700, status: "P" },
+  { cus_id: "B1", amount: 800, status: "P" }
+]);
+
+
+var mapSumP = function() {
+  if (this.status === "P") {
+    emit(this.cus_id, this.amount);
+  }
+};
+
+var reduceSum = function(key, values) {
+  return Array.sum(values);
+};
+
+db.Order.mapReduce(mapSumP, reduceSum, { out: "sum_amount_pending" });
+db.sum_amount_pending.find();
+
+
+var mapAvg = function() {
+  emit(this.cus_id, { total: this.amount, count: 1 });
+};
+
+var reduceAvg = function(key, values) {
+  var result = { total: 0, count: 0 };
+  values.forEach(function(val) {
+    result.total += val.total;
+    result.count += val.count;
+  });
+  return result;
+};
+
+var finalizeAvg = function(key, reducedVal) {
+  return reducedVal.total / reducedVal.count;
+};
+
+db.Order.mapReduce(mapAvg, reduceAvg, {
+  out: "avg_amount_per_customer",
+  finalize: finalizeAvg
+});
+db.avg_amount_per_customer.find();
+
+
+var mapMin = function() {
+  emit(this.cus_id, this.amount);
+};
+
+var reduceMin = function(key, values) {
+  return Math.min.apply(null, values);
+};
+
+db.Order.mapReduce(mapMin, reduceMin, { out: "min_amount_per_customer" });
+db.min_amount_per_customer.find();
+
+
+var mapMaxF = function() {
+  if (this.status === "F") {
+    emit(this.cus_id, this.amount);
+  }
+};
+
+var reduceMax = function(key, values) {
+  return Math.max.apply(null, values);
+};
+
+db.Order.mapReduce(mapMaxF, reduceMax, { out: "max_failed_amount" });
+db.max_failed_amount.find();
